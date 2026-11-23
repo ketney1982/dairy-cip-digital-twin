@@ -21,7 +21,8 @@ Uncertainty sets (data-derived where possible):
   U2  U1 + inlet-water temperature Tin ~ U(5, 25 degC)   (energy only)
   U3  U2 + kinetics: (ln r_ref, alpha, beta) ~ N(estimate, jackknife covariance) and a run-to-run
       factor eps ~ LN(0, sigma), sigma = SD of ln(predicted/observed t90) in E16
-Also: retrospective check of nominal and robust wash times against the observed cleaning curves. A measured curve is
+Also: retrospective check of nominal and robust wash times against the observed cleaning curves (cross-validated: the jackknife
+replicates in which the temperature coefficient is not identifiable are excluded, see main()). A measured curve is
 read only inside its record: for a wash time after the last measured point the fields observed_CS / observed_pass
 are left empty (within_record = False) and the score of the last measured point is given in last_measured_CS; the
 time at which the measured curve first crossed the floor is given in t_floor_crossing_obs_min (function read_curve).
@@ -348,14 +349,20 @@ def main():
             p = e16.calibrate(calset, model)
             jk = np.array([e16.calibrate([c for c in calset if c is not dd], model) for dd in calset])
             n = len(calset)
-            lj = np.column_stack([np.log(jk[:, 0]), jk[:, 1], jk[:, 2]])
-            cov = (n - 1) / n * (lj - lj.mean(axis=0)).T @ (lj - lj.mean(axis=0))
+            # The temperature coefficient alpha is identifiable only if at least two temperatures remain in the data. For the held-out
+            # conditions at 50 and 60 degC the calibration set holds one curve below 70 degC, and the jackknife replicate without it
+            # contains 70 degC data only: alpha then stays at its starting value. Such replicates are left out of the jackknife
+            # covariance and of the leave-one-out spread of the prediction error (rule fixed before the comparison).
+            ident = np.array([len({c["T"] for c in calset if c is not dd}) > 1 for dd in calset])
+            m_id = int(ident.sum())
+            lj = np.column_stack([np.log(jk[:, 0]), jk[:, 1], jk[:, 2]])[ident]
+            cov = (m_id - 1) / m_id * (lj - lj.mean(axis=0)).T @ (lj - lj.mean(axis=0))
 
             def ratio(c, pp):
                 r_ = e16.rate(c["T"], c["v"], pp)
                 tp = (np.log(10) / r_) if model == "M1" else 0.90 * c["h0"] / r_
                 return tp / e16.t_cross(c["t"], c["y"], 0.10)
-            sd_loco = np.std(np.log([ratio(dd, pj) for dd, pj in zip(calset, jk)]), ddof=1)
+            sd_loco = np.std(np.log([ratio(dd, pj) for dd, pj, ok in zip(calset, jk, ident) if ok]), ddof=1)
             sd_val = np.std(np.log([ratio(c, p) for c in valset]), ddof=1) if len(valset) > 1 else sd_loco
             sig = float(np.sqrt(0.5 * (sd_loco ** 2 + sd_val ** 2)))
             t_nom = wash_time(model, Tc, vc, p)
@@ -364,7 +371,7 @@ def main():
             for c in [c for c in inlab if (c["T"], c["v"]) == (Tc, vc)]:
                 for label, tw in (("nominal", t_nom), ("U0", t_u0), ("U3", t_u3)):
                     cvrows.append(dict(curve=c["id"], role=c["role"], T_C=Tc, v_cm_s=vc, model=model, wash_time_rule=label, wash_time_min=tw,
-                                       n_calibration_curves=n, sigma_prediction_error=sig, **read_curve(tw, c["t"], c["y"], c["h0"])))
+                                       n_calibration_curves=n, n_jackknife_replicates=m_id, sigma_prediction_error=sig, **read_curve(tw, c["t"], c["y"], c["h0"])))
     cv = pd.DataFrame(cvrows)
     cv.to_csv(os.path.join(OUT, "E17_retrospective_check_crossvalidated.csv"), index=False, float_format="%.5g")
     cvs = retro_summary(cv, ["model", "wash_time_rule"])

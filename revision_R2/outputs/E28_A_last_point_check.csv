@@ -1,10 +1,10 @@
 curve,wash_time_rule,wash_time_min,t_end_obs_min,CS_last_point,CS_mean_last3,last_point_at_or_above_floor,last3_mean_at_or_above_floor
 Z6c:T=50,nominal,72.182,55.5,96.123,94.96,True,False
 Z6c:T=50,U0,86.628,55.5,96.123,94.96,True,False
-Z6c:T=50,U3,136.12,55.5,96.123,94.96,True,False
+Z6c:T=50,U3,110.37,55.5,96.123,94.96,True,False
 Z6c:T=60,nominal,28.643,25.5,97.942,93.242,True,False
 Z6c:T=60,U0,34.391,25.5,97.942,93.242,True,False
-Z6c:T=60,U3,43.289,25.5,97.942,93.242,True,False
+Z6c:T=60,U3,42.589,25.5,97.942,93.242,True,False
 Z6b:v=0.5,U3,25.544,20.5,98.17,94.935,True,False
 Z6a:x=12cm,nominal,14.596,12.5,98.852,94.859,True,False
 Z6a:x=12cm,U0,17.496,12.5,98.852,94.859,True,False

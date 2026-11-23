@@ -1,10 +1,10 @@
 curve,wash_time_rule,wash_time_min,t_end_obs_min,within_record,sd_CS_digitisation,CS_last,pass_last,pass_last_two,CS_mean_last3,pass_mean_last3,pass_last_minus_2sd,t_floor_crossing_min,pass_crossing_before_wash_time,observed_CS,observed_pass,verdict_reversible_2sd
 Z6c:T=50,nominal,72.182,55.5,False,0.4085,96.123,True,False,94.96,False,True,53.984,True,,,
 Z6c:T=50,U0,86.628,55.5,False,0.4085,96.123,True,False,94.96,False,True,53.984,True,,,
-Z6c:T=50,U3,136.12,55.5,False,0.4085,96.123,True,False,94.96,False,True,53.984,True,,,
+Z6c:T=50,U3,110.37,55.5,False,0.4085,96.123,True,False,94.96,False,True,53.984,True,,,
 Z6c:T=60,nominal,28.643,25.5,False,0.38951,97.942,True,False,93.242,False,True,25.069,True,,,
 Z6c:T=60,U0,34.391,25.5,False,0.38951,97.942,True,False,93.242,False,True,25.069,True,,,
-Z6c:T=60,U3,43.289,25.5,False,0.38951,97.942,True,False,93.242,False,True,25.069,True,,,
+Z6c:T=60,U3,42.589,25.5,False,0.38951,97.942,True,False,93.242,False,True,25.069,True,,,
 Z6b:v=0.5,nominal,16.546,20.5,True,0.47565,,,,,,,,,65.03,False,False
 Z6b:v=0.5,U0,19.895,20.5,True,0.47565,,,,,,,,,90.263,False,False
 Z6b:v=0.5,U3,25.544,20.5,False,0.47565,98.17,True,False,94.935,False,True,20.257,True,,,
